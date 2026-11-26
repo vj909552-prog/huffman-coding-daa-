@@ -12,15 +12,19 @@ Reduce the storage needed for text files using Huffman Coding: calculate charact
 - Prefix-free code table generation
 - Compressed file stores a header (original length + frequency table) so the decoder can rebuild the identical tree
 - CLI with `compress`, `decompress` and `demo` commands
-- 13 unit tests (empty file, single character, all 256 byte values, Unicode, prefix-free property, known optimal length)
+- Local browser app with text/file compression, decompression, code table, size/timing analysis and algorithm overview
+- 16 unit tests (empty file, single character, all 256 byte values, Unicode, prefix-free property, known optimal length and web API round-trips)
 - Benchmark script with graph
 
 ## Project Structure
 ```
 huffman.py         core algorithm (tree, codes, encode, decode, file I/O)
 main.py            command-line interface
+web_app.py         local HTTP server and compression API
+web/               browser interface (HTML, CSS and JavaScript)
 benchmark.py       timing and compression analysis on different input sizes
 test_huffman.py    unit tests
+test_web_app.py    web response and round-trip tests
 sample.txt         sample input
 benchmark.png      generated graph
 ```
@@ -30,9 +34,12 @@ benchmark.png      generated graph
 python main.py demo sample.txt          # codes, sizes, timing, verification
 python main.py compress sample.txt      # creates sample.txt.huff
 python main.py decompress sample.txt.huff   # creates sample.txt.out
+python main.py web                           # open http://127.0.0.1:8000
 python -m unittest -v                   # run tests
 python benchmark.py                     # performance analysis (pip install matplotlib for graph)
 ```
+
+The web app uses only Python's standard library and runs locally. Choose **Text** or **File** to compress input, then download the resulting `.huff` file; choose a `.huff` file in the restore section to decompress it. The app displays the complete byte-symbol code table and compression statistics. Files up to 25 MiB are supported.
 
 ## Algorithm
 1. **Count frequencies** of every byte in the input.

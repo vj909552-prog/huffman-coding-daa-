@@ -68,6 +68,12 @@ def cmd_demo(args):
     print(f"Lossless check  : {'PASSED' if restored == data else 'FAILED'}")
 
 
+def cmd_web(args):
+    from web_app import serve
+
+    serve(args.host, args.port)
+
+
 def main():
     p = argparse.ArgumentParser(description="Huffman Coding file compressor")
     sub = p.add_subparsers(dest="command", required=True)
@@ -83,8 +89,13 @@ def main():
             sp.add_argument("-o", "--output")
         sp.set_defaults(func=fn)
 
+    web = sub.add_parser("web", help="start the browser-based app")
+    web.add_argument("--host", default="127.0.0.1")
+    web.add_argument("--port", type=int, default=8000)
+    web.set_defaults(func=cmd_web)
+
     args = p.parse_args()
-    if not os.path.isfile(args.input):
+    if args.command != "web" and not os.path.isfile(args.input):
         p.error(f"file not found: {args.input}")
     args.func(args)
 

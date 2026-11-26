@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6f7f4">
+  <title>Huffman Lab — Compression Explorer</title>
+  <link rel="stylesheet" href="/styles.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="/" aria-label="Huffman Lab home">
+      <span class="brand-mark">H</span>
+      <span>HUFFMAN<span class="brand-light">LAB</span></span>
+    </a>
+    <nav aria-label="Main navigation">
+      <a href="#workspace">Workspace</a>
+      <a href="#how-it-works">How it works</a>
+      <a href="#benchmark">Benchmarks</a>
+    </nav>
+    <span class="status-pill"><span></span> LOCAL &amp; PRIVATE</span>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="hero-copy">
+        <p class="eyebrow"><span class="eyebrow-line"></span> ALGORITHM EXPLORER · DAA PROJECT</p>
+        <h1>Make every bit<br>count<span class="accent">.</span></h1>
+        <p class="hero-text">Explore lossless compression in action. Turn text or files into compact Huffman codes, inspect every symbol, and bring your data back perfectly.</p>
+        <a class="hero-link" href="#workspace">Open the workspace <span aria-hidden="true">↓</span></a>
+      </div>
+      <div class="hero-art" aria-label="A Huffman tree diagram">
+        <div class="art-label">A PREFIX-FREE TREE</div>
+        <div class="tree">
+          <div class="tree-node root">Σ<span>100</span></div>
+          <div class="tree-branch"><i>0</i><i>1</i></div>
+          <div class="tree-row">
+            <div class="tree-node internal">A<span>58</span></div>
+            <div class="tree-node internal">B<span>42</span></div>
+          </div>
+          <div class="tree-branch lower"><i>0</i><i>1</i><i>0</i><i>1</i></div>
+          <div class="tree-row leaves">
+            <div class="tree-node leaf">e<span>31</span></div>
+            <div class="tree-node leaf">t<span>27</span></div>
+            <div class="tree-node leaf">a<span>24</span></div>
+            <div class="tree-node leaf">z<span>18</span></div>
+          </div>
+        </div>
+        <div class="art-foot"><span>LEFT EDGE <b>0</b></span><span>RIGHT EDGE <b>1</b></span></div>
+      </div>
+      <div class="hero-index">01 <span>/</span> 03</div>
+    </section>
+
+    <section class="workspace section-wrap" id="workspace">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">01 — YOUR WORKSPACE</p>
+          <h2>Compress. Inspect. Restore.</h2>
+        </div>
+        <p class="section-note">Files are processed locally by this app.<br>Nothing is sent to an external service.</p>
+      </div>
+
+      <div class="workspace-grid">
+        <section class="panel input-panel" aria-labelledby="input-title">
+          <div class="panel-heading">
+            <div><span class="step-number">A</span><h3 id="input-title">Input</h3></div>
+            <span class="panel-kicker">UTF-8 TEXT OR ANY FILE</span>
+          </div>
+          <div class="mode-switch" role="tablist" aria-label="Input mode">
+            <button type="button" class="mode-button active" id="text-mode" role="tab" aria-selected="true">Text</button>
+            <button type="button" class="mode-button" id="file-mode" role="tab" aria-selected="false">File</button>
+          </div>
+          <div id="text-input-area">
+            <label class="sr-only" for="text-input">Text to compress</label>
+            <textarea id="text-input" placeholder="Type or paste something worth compressing…" spellcheck="false">Huffman coding makes frequent symbols cheaper. The quick brown fox jumps over the lazy dog.</textarea>
+            <div class="input-meta"><span id="text-count">0 characters</span><button type="button" class="text-button" id="load-sample">Load sample</button></div>
+          </div>
+          <div id="file-input-area" hidden>
+            <label class="drop-zone" for="file-input">
+              <span class="upload-icon">↑</span>
+              <strong>Choose a file to compress</strong>
+              <span>Any file type · up to 25 MiB</span>
+              <span class="file-selection" id="file-selection">No file selected</span>
+            </label>
+            <input id="file-input" type="file" hidden>
+          </div>
+          <div class="action-row">
+            <button type="button" class="button button-primary" id="compress-button">Compress data <span aria-hidden="true">↗</span></button>
+            <span class="privacy-note"><span class="privacy-dot"></span> Processed on this machine</span>
+          </div>
+          <div class="divider"><span>OR RESTORE A HUFFMAN FILE</span></div>
+          <label class="restore-label" for="compressed-input">Select a <code>.huff</code> file to decompress</label>
+          <div class="restore-row">
+            <input id="compressed-input" type="file" accept=".huff,application/octet-stream">
+            <button type="button" class="button button-secondary" id="decompress-button">Decompress</button>
+          </div>
+          <div class="notice" id="notice" role="status" aria-live="polite" hidden></div>
+        </section>
+
+        <section class="panel results-panel" aria-labelledby="results-title">
+          <div class="panel-heading">
+            <div><span class="step-number">B</span><h3 id="results-title">Results</h3></div>
+            <span class="panel-kicker" id="result-state">AWAITING INPUT</span>
+          </div>
+          <div class="empty-state" id="empty-state">
+            <div class="empty-mark">∿</div>
+            <strong>Your analysis will appear here</strong>
+            <span>Compress text or a file to see its<br>code table, size comparison, and timings.</span>
+          </div>
+          <div id="result-content" hidden>
+            <div class="stats-grid">
+              <div class="stat-card"><span>ORIGINAL SIZE</span><strong id="original-size">—</strong><small>bytes</small></div>
+              <div class="stat-card"><span>COMPRESSED</span><strong id="compressed-size">—</strong><small>bytes including header</small></div>
+              <div class="stat-card stat-highlight"><span>SPACE SAVED</span><strong id="saved-percent">—</strong><small id="ratio-label">compression ratio —</small></div>
+            </div>
+            <div class="size-track" aria-label="File size comparison"><div class="size-fill" id="size-fill"></div></div>
+            <div class="size-legend"><span><i class="legend-original"></i> Original</span><span><i class="legend-compressed"></i> Compressed</span><span id="size-difference"></span></div>
+            <div class="timing-row">
+              <div><span class="timing-icon">↘</span><span>Compress</span><strong id="compress-time">—</strong></div>
+              <div><span class="timing-icon">↗</span><span>Decompress</span><strong id="decompress-time">—</strong></div>
+              <span class="verified" id="verified-state">✓ LOSSLESS CHECK PASSED</span>
+            </div>
+            <button type="button" class="button button-primary download-button" id="download-compressed" hidden>Download .huff file <span aria-hidden="true">↓</span></button>
+          </div>
+          <div id="decompress-content" hidden>
+            <div class="restore-success"><span>✓</span><div><strong>File restored successfully</strong><small id="restored-size">0 bytes</small></div></div>
+            <div class="timing-row single"><span>Decompression time</span><strong id="restore-time">—</strong></div>
+            <div class="preview-wrap" id="preview-wrap" hidden><label>TEXT PREVIEW</label><pre id="restored-preview"></pre></div>
+            <button type="button" class="button button-primary download-button" id="download-restored" hidden>Download restored file <span aria-hidden="true">↓</span></button>
+          </div>
+        </section>
+      </div>
+
+      <section class="panel code-panel" aria-labelledby="codes-title">
+        <div class="panel-heading">
+          <div><span class="step-number">C</span><h3 id="codes-title">Symbol code table</h3></div>
+          <span class="panel-kicker" id="symbol-count">ALL SYMBOLS · UP TO 256 BYTES</span>
+        </div>
+        <div class="code-table-wrap">
+          <table>
+            <thead><tr><th>SYMBOL</th><th>BYTE</th><th>FREQUENCY</th><th>HUFFMAN CODE</th><th>BITS</th></tr></thead>
+            <tbody id="code-table">
+              <tr class="table-empty"><td colspan="5">Run a compression to display every symbol and its code.</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="table-foot"><span>Symbols are sorted by frequency. Non-printable bytes are shown in hexadecimal.</span><span>Prefix-free by design <b>↗</b></span></div>
+      </section>
+    </section>
+
+    <section class="method section-wrap" id="how-it-works">
+      <div class="section-heading">
+        <div><p class="eyebrow">02 — THE METHOD</p><h2>Small choices. Optimal codes.</h2></div>
+        <p class="section-note">A greedy algorithm that builds a prefix-free code from symbol frequencies.</p>
+      </div>
+      <div class="steps-grid">
+        <article class="method-step"><span>01</span><h3>Count symbols</h3><p>Measure how often each byte appears in the input.</p><code>FREQUENCY → WEIGHT</code></article>
+        <article class="method-step"><span>02</span><h3>Build the tree</h3><p>Repeatedly merge the two least frequent nodes with a min-heap.</p><code>GREEDY · O(k log k)</code></article>
+        <article class="method-step"><span>03</span><h3>Assign bit paths</h3><p>Walk from root to leaf: a left edge is 0, a right edge is 1.</p><code>LEFT 0 · RIGHT 1</code></article>
+        <article class="method-step"><span>04</span><h3>Decode losslessly</h3><p>Follow bits to each leaf, emit its byte, and return to the root.</p><code>EXACT ORIGINAL BYTES</code></article>
+      </div>
+      <div class="complexity">
+        <div><span>FREQUENCY COUNT</span><strong>O(n)</strong></div>
+        <div><span>TREE CONSTRUCTION</span><strong>O(k log k)</strong></div>
+        <div><span>ENCODE &amp; DECODE</span><strong>O(n)</strong></div>
+        <div><span>SPACE</span><strong>O(k + n)</strong></div>
+        <p><b>n</b> = input bytes&nbsp;&nbsp; <b>k</b> = distinct byte values (k ≤ 256)</p>
+      </div>
+    </section>
+
+    <section class="benchmark section-wrap" id="benchmark">
+      <div class="section-heading">
+        <div><p class="eyebrow">03 — PERFORMANCE</p><h2>Scale, measured.</h2></div>
+        <p class="section-note">Reference benchmark from <code>benchmark.py</code>.<br>Runtime depends on your machine and input.</p>
+      </div>
+      <div class="benchmark-grid">
+        <div class="benchmark-copy">
+          <div class="benchmark-stat"><strong>~46<span>%</span></strong><div><b>space saved</b><small>on large English-like text</small></div></div>
+          <p>Compression benefits from uneven symbol frequencies. Small files may save less because the file header stores the frequency table. Already-compressed or random data may grow slightly.</p>
+          <div class="benchmark-caption"><span class="caption-dot"></span> Reference run · skewed English-like text</div>
+        </div>
+        <figure class="benchmark-chart"><img src="/benchmark.png" alt="Reference chart showing compression and decompression time and space saved as input size grows"><figcaption>Compression time, decompression time, and space saved by input size.</figcaption></figure>
+      </div>
+    </section>
+  </main>
+  <footer><a class="brand footer-brand" href="/"><span class="brand-mark">H</span><span>HUFFMAN<span class="brand-light">LAB</span></span></a><span>Lossless by nature. Built for learning.</span><a href="#workspace">BACK TO WORKSPACE ↑</a></footer>
+</body>
+</html>
